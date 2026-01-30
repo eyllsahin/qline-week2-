@@ -1,0 +1,628 @@
+/*
+  HAFTA 2 - Sprint 2
+  - Task 2.1: Responsive landing page (The Fraude Games)
+  - Task 2.2: Verilen task2.html (HTML iskeletine dokunmadan) pricing kartları
+
+  ÖNEMLİ KURAL:
+  - CSS kesinlikle HTML içine yazılmaz; her şey bu style.css dosyasında.
+  - Flexbox/Grid kullandığım her yerde, NEDEN yazdığımı açıklayan yorumlar var.
+*/
+
+/* -----------------------------
+   0) Reset / Base
+------------------------------ */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+img { max-width: 100%; height: auto; }
+a { color: inherit; }
+
+/* =======================================================
+   1) TASK 2.2 (Varsayılan Sayfa Stili) — Açık Tema
+   (task2.html body class içermediği için burası uygulanır)
+======================================================= */
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  background: #f4f6f7;
+  color: #333333;
+  line-height: 1.55;
+}
+
+/* Ana kapsayıcı */
+.main-container {
+  width: min(1100px, 92%);
+  margin: 48px auto;
+}
+
+/* Başlık */
+.page-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.page-header h1 {
+  margin: 0 0 8px 0;
+  color: #233b61;
+  letter-spacing: 0.2px;
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+}
+
+.page-header p {
+  margin: 0;
+  color: #7f8c8d;
+}
+
+/* Kartların kapsayıcısı */
+.pricing-wrapper {
+  display: grid; /* Grid: 3 kartı yan yana kolonlara dizmek için */
+  grid-template-columns: repeat(3, minmax(220px, 1fr)); /* Geniş ekranda 3 sütun */
+  gap: 20px; /* Kartlar arası boşluk */
+  align-items: stretch;
+  margin-top: 24px;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(35, 59, 97, 0.12);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+  overflow: hidden;
+  display: flex; /* Flex: kart içindeki header-body-footer dikey akışını kontrol etmek için */
+  flex-direction: column; /* Kart içeriklerini üstten alta sıralamak için */
+  position: relative;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(0,0,0,0.10);
+  border-color: rgba(52, 152, 219, 0.35);
+}
+
+/* "En Popüler" kart */
+.card.popular {
+  border: 2px solid rgba(52, 152, 219, 0.65);
+  box-shadow: 0 18px 40px rgba(52, 152, 219, 0.18);
+}
+
+.badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #f39c12;
+  color: #111;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+/* Kart üst kısmı */
+.card-header {
+  padding: 22px 22px 14px 22px;
+  background: linear-gradient(180deg, rgba(35, 59, 97, 0.06), transparent);
+}
+
+.card-header h3 {
+  margin: 0 0 10px 0;
+  color: #233b61;
+  font-size: 1.2rem;
+}
+
+/* Fiyat alanı */
+.price-box {
+  display: flex; /* Flex: ₺ + fiyat + /ay gibi öğeleri aynı satırda hizalamak için */
+  align-items: baseline; /* Yazıları taban çizgisinden hizalamak için */
+  gap: 6px; /* Para birimi ile fiyat arasına boşluk */
+}
+
+.currency {
+  font-weight: 800;
+  color: #233b61;
+  opacity: 0.95;
+}
+
+.amount {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #27ae60;
+}
+
+.period {
+  color: #7f8c8d;
+  font-weight: 600;
+}
+
+/* Kart içerik */
+.card-body {
+  padding: 10px 22px 18px 22px;
+  flex: 1; /* Flex: kart boyu uzayınca body'nin alanı doldurması için */
+}
+
+.card-body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid; /* Grid: liste maddelerini düzenli aralıklarla alt alta dizmek için */
+  gap: 10px; /* Maddeler arası boşluk */
+}
+
+.card-body li {
+  padding-left: 26px;
+  position: relative;
+  color: #333333;
+}
+
+/* Check ikon efekti (CSS ile) */
+.card-body li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 900;
+  color: #3498db;
+}
+
+/* Disabled maddeler */
+.card-body li.disabled {
+  color: #7f8c8d;
+  opacity: 0.75;
+}
+
+.card-body li.disabled::before {
+  content: "✕";
+  color: #e74c3c;
+}
+
+/* Footer buton */
+.card-footer {
+  padding: 18px 22px 22px 22px;
+  display: flex; /* Flex: butonu yatayda kolay ortalamak/genişletmek için */
+}
+
+.btn {
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 800;
+  background: #233b61;
+  color: #ffffff;
+  transition: transform .12s ease, background .12s ease, box-shadow .12s ease;
+  box-shadow: 0 10px 18px rgba(35, 59, 97, 0.16);
+}
+
+.btn:hover {
+  background: #2b4a7c;
+  transform: translateY(-2px);
+}
+
+.btn.btn-primary {
+  background: #3498db;
+  color: #0b1220;
+  box-shadow: 0 12px 22px rgba(52, 152, 219, 0.22);
+}
+
+.btn.btn-primary:hover {
+  background: #2f8fce;
+}
+
+/* Geri link */
+.back-link {
+  margin-top: 22px;
+  text-align: center;
+}
+
+.back-link a {
+  color: #233b61;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.back-link a:hover {
+  color: #3498db;
+  text-decoration: underline;
+}
+
+/* Responsive kırılım */
+@media (max-width: 920px) {
+  .pricing-wrapper {
+    grid-template-columns: repeat(2, minmax(220px, 1fr)); /* Tablet: 2 sütun */
+  }
+}
+
+@media (max-width: 620px) {
+  .main-container { margin: 26px auto; }
+  .pricing-wrapper {
+    grid-template-columns: 1fr; /* Mobil: 1 sütun */
+  }
+  .badge { top: 12px; right: 12px; }
+}
+
+/* =======================================================
+   2) TASK 2.1 (The Fraude Games) — Scoped Neon Tema
+   (Sadece body.fraude olan sayfada uygulanır)
+======================================================= */
+body.fraude {
+  background: radial-gradient(1100px 700px at 20% -10%, rgba(0,229,255,0.20), transparent 55%),
+              radial-gradient(900px 600px at 90% 10%, rgba(123,44,255,0.22), transparent 55%),
+              radial-gradient(circle at top, #12002b, #07020d);
+  color: #e9e9f2;
+}
+
+/* Navbar */
+.fg-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex; /* Flex: logo + menüyü aynı satırda hizalamak için */
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px;
+  backdrop-filter: blur(10px);
+  background: rgba(3, 2, 7, 0.55);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.fg-brand {
+  display: flex; /* Flex: logo ve yazıyı yan yana koymak için */
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.fg-logo { width: 34px; filter: drop-shadow(0 0 10px rgba(0,229,255,0.55)); }
+.fg-brand-text { font-weight: 900; letter-spacing: 0.3px; }
+
+/* Hamburger kontrolü (checkbox hack) */
+.fg-menu-toggle { display: none; }
+
+.fg-burger {
+  display: none; /* Desktop'ta gizli, mobilde göstereceğiz */
+  width: 44px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(0,0,0,0.25);
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.fg-burger span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: rgba(233,233,242,0.92);
+}
+
+/* Desktop menü */
+.fg-navlinks {
+  list-style: none;
+  display: flex; /* Flex: masaüstünde linkleri yan yana dizmek için */
+  gap: 18px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.fg-navlinks a {
+  text-decoration: none;
+  opacity: 0.9;
+  transition: opacity .15s ease, color .15s ease;
+}
+
+.fg-navlinks a:hover { opacity: 1; color: #00e5ff; }
+
+.fg-nav-pill {
+  padding: 9px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0,229,255,0.35);
+  box-shadow: 0 0 18px rgba(0,229,255,0.12);
+}
+
+/* Hero */
+.fg-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 0 10px 0;
+}
+
+.fg-hero-inner {
+  width: min(1100px, 92%);
+  margin: 0 auto;
+  min-height: 78vh;
+  display: flex; /* Flex: desktop'ta yazı (sol) + görsel (sağ) iki kolon yapmak için */
+  align-items: center;
+  gap: 26px;
+}
+
+.fg-hero-text { flex: 1; }
+.fg-hero-art { flex: 1; display: flex; justify-content: center; } /* Flex: görsel kartını ortalamak için */
+
+.fg-kicker {
+  display: inline-block;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  font-size: 0.9rem;
+  opacity: 0.85;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(0,0,0,0.22);
+  margin-bottom: 14px;
+}
+
+body.fraude h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  letter-spacing: -0.6px;
+}
+
+body.fraude h1 span {
+  color: #00e5ff;
+  text-shadow: 0 0 16px rgba(0,229,255,0.65);
+}
+
+.fg-sub { margin: 16px 0 22px 0; opacity: 0.88; max-width: 620px; }
+
+.fg-hero-cta {
+  display: flex; /* Flex: iki butonu yan yana dizmek için */
+  gap: 12px;
+  flex-wrap: wrap; /* Mobil daralınca alt satıra düşmesi için */
+}
+
+.fg-btn {
+  text-decoration: none;
+  font-weight: 900;
+  border-radius: 14px;
+  padding: 12px 16px;
+  min-width: 180px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+.fg-btn-primary {
+  background: linear-gradient(135deg, rgba(123,44,255,1), rgba(0,229,255,1));
+  color: #07020d;
+  box-shadow: 0 0 24px rgba(0,229,255,0.22);
+}
+
+.fg-btn-ghost { background: rgba(0,0,0,0.22); color: #e9e9f2; }
+
+.fg-stats {
+  margin-top: 22px;
+  display: grid; /* Grid: 3 küçük kutuyu yan yana dizmek için */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 720px;
+}
+
+.fg-stat {
+  padding: 14px 12px;
+  border-radius: 16px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.fg-stat-value { display: block; font-weight: 1000; letter-spacing: 0.4px; }
+.fg-stat-label { display: block; opacity: 0.75; font-size: 0.92rem; margin-top: 2px; }
+
+/* Hero art card */
+.fg-art-card {
+  width: min(420px, 90%);
+  padding: 18px;
+  border-radius: 22px;
+  background: rgba(0,0,0,0.28);
+  border:: 1px solid rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.10);
+  box-shadow: 0 14px 34px rgba(0,0,0,0.35);
+  position: relative;
+}
+
+.fg-art-logo {
+  width: 120px;
+  margin: 10px auto 0 auto;
+  display: block;
+  filter: drop-shadow(0 0 18px rgba(0,229,255,0.35));
+}
+
+.fg-art-lines {
+  height: 90px;
+  margin-top: 14px;
+  border-radius: 16px;
+  background:
+    linear-gradient(90deg, rgba(0,229,255,0.25), rgba(123,44,255,0.25)),
+    radial-gradient(circle at 20% 30%, rgba(0,229,255,0.22), transparent 55%);
+  filter: blur(0px);
+  opacity: 0.9;
+}
+
+.fg-art-quote { margin: 14px 0 0 0; opacity: 0.86; text-align: center; }
+
+/* Decorative background */
+.fg-orb {
+  position: absolute;
+  width: 700px;
+  height: 700px;
+  border-radius: 999px;
+  filter: blur(90px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.fg-orb-1 { left: -220px; top: -260px; background: rgba(0,229,255,0.22); }
+.fg-orb-2 { right: -260px; top: -260px; background: rgba(123,44,255,0.24); }
+
+.fg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(circle at center, rgba(0,0,0,0.8), transparent 60%);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Sections */
+.fg-section {
+  width: min(1100px, 92%);
+  margin: 0 auto;
+  padding: 72px 0;
+  text-align: center;
+}
+
+.fg-section h2 {
+  margin: 0 0 14px 0;
+  font-size: clamp(1.6rem, 3.3vw, 2.2rem);
+  color: rgba(123,44,255,0.95);
+  text-shadow: 0 0 18px rgba(123,44,255,0.20);
+}
+
+.fg-section p { opacity: 0.9; }
+
+.fg-section-dark {
+  width: 100%;
+  background: linear-gradient(180deg, transparent, rgba(123,44,255,0.10), transparent);
+}
+
+/* Services grid (3 / 2 / 1) */
+.fg-services-grid {
+  width: min(1100px, 92%);
+  margin: 26px auto 0 auto;
+  display: grid; /* Grid: hizmet kutularını kolonlara bölmek için */
+  grid-template-columns: repeat(3, 1fr); /* Desktop: 3 sütun */
+  gap: 14px; /* Kutular arası boşluk */
+}
+
+.fg-service {
+  text-align: left;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.fg-service h3 { margin: 0 0 8px 0; color: #00e5ff; }
+
+/* Game cards */
+.fg-cards {
+  width: min(1100px, 92%);
+  margin: 26px auto 0 auto;
+  display: grid; /* Grid: 3 oyun kartını yan yana dizmek için */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.fg-card {
+  text-align: left;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(0,0,0,0.28);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.28);
+}
+
+.fg-card-top {
+  display: flex; /* Flex: etiket/chipleri yan yana dizmek için */
+  gap: 8px;
+  flex-wrap: wrap; /* Daralınca alt satıra düşmesi için */
+  margin-bottom: 10px;
+}
+
+.fg-chip {
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+.fg-chip-blue { border-color: rgba(0,229,255,0.40); }
+.fg-chip-purple { border-color: rgba(123,44,255,0.40); }
+
+.fg-card h3 { margin: 0 0 8px 0; }
+.fg-card p { margin: 0 0 10px 0; opacity: 0.88; }
+
+.fg-bullets { margin: 0; padding-left: 18px; opacity: 0.9; }
+
+.fg-card-highlight {
+  border-color: rgba(0,229,255,0.25);
+  box-shadow: 0 0 28px rgba(0,229,255,0.12);
+}
+
+.fg-link {
+  display: inline-block;
+  margin-top: 8px;
+  text-decoration: none;
+  color: #00e5ff;
+  font-weight: 900;
+}
+
+/* Footer */
+.fg-footer {
+  padding: 26px 0 34px 0;
+  text-align: center;
+  opacity: 0.85;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  background: rgba(0,0,0,0.18);
+}
+
+.fg-footer-sub { opacity: 0.7; font-size: 0.95rem; }
+
+/* --------------------------------
+   Responsive rules (Task 2.1)
+--------------------------------- */
+@media (max-width: 980px) {
+  /* Navbar: mobilde hamburger menü */
+  .fg-burger { display: flex; } /* Mobilde hamburger görünmesi için */
+  .fg-navlinks {
+    display: none; /* Menüyü kapalı başlatmak için */
+    position: absolute;
+    top: 64px;
+    right: 18px;
+    left: 18px;
+    flex-direction: column; /* Mobilde linkler alt alta dizilsin diye */
+    gap: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* Checkbox seçiliyse menüyü aç */
+  #fg-menu-toggle:checked ~ .fg-navlinks {
+    display: flex; /* Mobilde menü açılınca linkleri alt alta göstermek için */
+  }
+
+  /* Hero: Mobilde görsel üstte, yazı altta */
+  .fg-hero-inner {
+    flex-direction: column-reverse; /* HTML'de yazı önce olduğu için, mobilde resmi üste almak için */
+    min-height: auto;
+    padding: 12px 0 26px 0;
+  }
+
+  /* Services: Tablet/Mobil için kolon sayısını azalt */
+  .fg-services-grid {
+    grid-template-columns: repeat(2, 1fr); /* Tablet: 2 sütun */
+  }
+
+  /* Oyun kartları mobilde tek kolon */
+  .fg-cards {
+    grid-template-columns: 1fr; /* Mobil: 1 sütun */
+  }
+
+  .fg-stats {
+    grid-template-columns: 1fr; /* Mobilde istatistik kutuları tek sütuna düşsün */
+  }
+}
+
+@media (max-width: 620px) {
+  .fg-services-grid {
+    grid-template-columns: 1fr; /* Telefon: 1 sütun */
+  }
+}
